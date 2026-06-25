@@ -1,0 +1,143 @@
+<!DOCTYPE html>  <html lang="ta">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>POWER GYM</title>  
+<style>  
+  * { margin:0; padding:0; box-sizing:border-box; }  
+  body { height:100vh; overflow:hidden; background:#000; font-family: 'Segoe UI', sans-serif; position:relative; }  
+  #bg { position:fixed; top:0; left:0; width:100%; height:100%; z-index:1; }  
+  .container { position:relative; z-index:2; width:100%; height:100vh; display:flex; align-items:center; justify-content:center; }  
+  .card { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); width:380px; padding:50px 35px; border-radius:20px; text-align:center; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 30px rgba(255,255,255,0.3); }  
+  .card h1 { font-size:32px; color:#fff; letter-spacing:2px; margin-bottom:10px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }  
+  .card p { color:rgba(255,255,255,0.85); margin-bottom:25px; font-size:14px; }  
+  .btn { display:inline-block; background:#e10600; color:#fff; text-decoration:none; padding:14px 35px; border-radius:50px; font-weight:bold; letter-spacing:1px; cursor:pointer; border:none; font-size:16px; transition:0.3s; }  
+  .btn:hover { background:#ff2200; transform:scale(1.05); }  
+  .navbar { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); z-index:3; display:flex; gap:18px; }  
+  .nav-item { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.4); border-radius:16px; padding:14px 22px; text-align:center; color:#fff; cursor:pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 0 20px rgba(255,255,255,0.25); transition: transform 0.3s; font-size:13px; min-width:70px; }  
+  .nav-item:hover { transform: translateY(-8px) scale(1.08); }  
+  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10; align-items:center; justify-content:center; }  
+  .modal.active { display:flex; }  
+  .modal-content { position:relative; max-width:92%; text-align:center; }  
+  .modal-content img { max-width:100%; max-height:72vh; border-radius:14px; box-shadow:0 0 50px rgba(255,255,255,0.2); object-fit:contain; }  
+  .modal-close { position:absolute; top:-40px; right:0; color:#fff; font-size:30px; cursor:pointer; background:none; border:none; }  
+  .modal-nav { display:flex; justify-content:space-between; margin-top:12px; gap:20px; }  
+  .modal-nav button { background: rgba(255,255,255,0.15); backdrop-filter: blur(15px); border:1px solid rgba(255,255,255,0.4); color:#fff; padding:10px 25px; border-radius:30px; cursor:pointer; font-weight:bold; }  
+  .modal-nav button:hover { background: rgba(255,255,255,0.3); }  
+  .img-counter { color:rgba(255,255,255,0.6); font-size:13px; margin-top:8px; }  
+  .panel { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.4); border-radius:18px; padding:30px; color:#fff; min-width:280px; }  
+  .panel h2 { margin-bottom:20px; font-size:20px; }  
+  .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; font-size:14px; }  
+  .row input[type=range] { width:120px; }  
+  .yt-list { display:flex; flex-direction:column; gap:12px; margin-top:10px; max-height:360px; overflow-y:auto; padding-right:4px; }  
+  .yt-card { background:rgba(0,0,0,0.35); border-radius:12px; overflow:hidden; cursor:pointer; border:1px solid rgba(255,255,255,0.15); transition:transform 0.2s,border-color 0.2s; display:flex; align-items:center; gap:12px; padding:10px; }  
+  .yt-card:hover { transform:scale(1.02); border-color:#e10600; }  
+  .yt-thumb { width:80px; height:52px; border-radius:8px; object-fit:cover; flex-shrink:0; background:#111; }  
+  .yt-info { flex:1; text-align:left; }  
+  .yt-title { font-size:12px; color:#fff; font-weight:600; line-height:1.3; margin-bottom:4px; }  
+  .yt-channel { font-size:11px; color:rgba(255,255,255,0.5); }  
+  .yt-badge { background:#e10600; color:#fff; font-size:10px; padding:2px 7px; border-radius:10px; font-weight:bold; }  
+</style>  
+</head>  
+<body>  
+<canvas id="bg"></canvas>  
+<div class="container">  
+  <div class="card">  
+    <h1>💪 POWER GYM</h1>  
+    <p>உங்க உடல்நிலையை மாற்றுங்க இன்றே!</p>  
+    <button class="btn" onclick="openGallery()">OPEN GYM</button>  
+  </div>  
+</div>  
+<div class="navbar">  
+  <div class="nav-item" onclick="openHome()">🏠<br>HOME</div>  
+  <div class="nav-item" onclick="openSettings()">⚙️<br>SETTINGS</div>  
+  <div class="nav-item" onclick="openGallery()">🖼️<br>GALLERY</div>  
+  <div class="nav-item" onclick="openVideos()">🎬<br>VIDEOS</div>  
+</div>  <!-- Gallery Modal -->  <div class="modal" id="galleryModal">  
+  <div class="modal-content">  
+    <button class="modal-close" onclick="closeModal('galleryModal')">✕</button>  
+    <img id="galleryImg" src="" alt="Gallery">  
+    <div class="img-counter" id="imgCounter">1 / 1</div>  
+    <div class="modal-nav">  
+      <button onclick="prevImage()">⬅ PREV</button>  
+      <button onclick="nextImage()">NEXT ➡</button>  
+    </div>  
+  </div>  
+</div>  <!-- Settings Modal -->  <div class="modal" id="settingsModal">  
+  <div class="modal-content">  
+    <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>  
+    <div class="panel">  
+      <h2>⚙️ SETTINGS</h2>  
+      <div class="row"><span>Dots அளவு</span><input type="range" id="dotSize" min="2" max="10" value="5"></div>  
+      <div class="row"><span>Glow Effect</span><input type="checkbox" id="glowToggle" checked></div>  
+    </div>  
+  </div>  
+</div>  <!-- Videos Modal -->  <div class="modal" id="videosModal">  
+  <div class="modal-content">  
+    <button class="modal-close" onclick="closeModal('videosModal')">✕</button>  
+    <div class="panel" style="width:360px;">  
+      <h2>🎬 GYM VIDEOS</h2>  
+      <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:12px;">YouTube-ல் திறக்க click செய்யுங்கள் 👇</p>  
+      <div class="yt-list" id="ytList"></div>  
+    </div>  
+  </div>  
+</div>  
+<script>  
+let images = [];  
+let currentImage = 0;  function openHome() {
+closeAll();
+}
+
+function openGallery() {
+document.getElementById("galleryModal").classList.add("active");
+
+if (images.length > 0) {  
+    document.getElementById("galleryImg").src = images[currentImage];  
+    document.getElementById("imgCounter").innerText =  
+        (currentImage + 1) + " / " + images.length;  
+}
+
+}
+
+function openSettings() {
+document.getElementById("settingsModal").classList.add("active");
+}
+
+function openVideos() {
+document.getElementById("videosModal").classList.add("active");
+}
+
+function closeModal(id) {
+document.getElementById(id).classList.remove("active");
+}
+
+function closeAll() {
+closeModal("galleryModal");
+closeModal("settingsModal");
+closeModal("videosModal");
+}
+
+function prevImage() {
+if (images.length === 0) return;
+
+currentImage--;  
+if (currentImage < 0) currentImage = images.length - 1;  
+
+document.getElementById("galleryImg").src = images[currentImage];  
+document.getElementById("imgCounter").innerText =  
+    (currentImage + 1) + " / " + images.length;
+
+}
+
+function nextImage() {
+if (images.length === 0) return;
+
+currentImage++;  
+if (currentImage >= images.length) currentImage = 0;  
+
+document.getElementById("galleryImg").src = images[currentImage];  
+document.getElementById("imgCounter").innerText =  
+    (currentImage + 1) + " / " + images.length;
+
+}
+</script>
